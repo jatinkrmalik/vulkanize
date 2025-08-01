@@ -154,15 +154,14 @@ echo Checking device connection before proceeding...
 adb devices | findstr "device$" >nul
 if %errorlevel% equ 0 (
     set DEVICE_CONNECTED=1
-    return 0
 ) else (
     echo No device found or not authorized.
     echo Please connect your device first.
     echo.
     set DEVICE_CONNECTED=0
     if %SIMPLE_MODE%==0 pause
-    return 1
 )
+goto :eof
 
 :RUN_NORMAL
 call :CHECK_DEVICE_BEFORE_ACTION
@@ -288,7 +287,7 @@ echo Usage: vulkan-enabler.bat [OPTIONS]
 echo.
 echo Options:
 echo  --simple     : Run in simple mode with fewer prompts
-echo  --log        : Enable detailed logging
+echo  --log        : Enable Vulkan in simple mode with logging
 echo  --normal     : Enable Vulkan in normal mode and exit
 echo  --aggressive : Enable Vulkan in aggressive mode and exit
 echo  --help       : Show this help information
@@ -300,7 +299,6 @@ if %LOGGING%==1 (
 )
 echo Thank you for using S23 Vulkan Graphics Enabler!
 
-:: Prevent the script from closing immediately when run directly
 echo.
 echo Press any key to exit...
 pause >nul
@@ -323,7 +321,7 @@ powershell -Command "& {[Net.ServicePointManager]::SecurityProtocol = [Net.Secur
 if %errorlevel% neq 0 (
     echo Failed to download the file. Please check your internet connection.
     rmdir /s /q "%TEMP_DIR%" 2>nul
-    return 1
+    exit /b 1
 )
 
 :: Extract the zip file
@@ -332,7 +330,7 @@ powershell -Command "& {Expand-Archive -Path '%TEMP_DIR%\platform-tools.zip' -De
 if %errorlevel% neq 0 (
     echo Failed to extract the zip file.
     rmdir /s /q "%TEMP_DIR%" 2>nul
-    return 1
+    exit /b 1
 )
 
 :: Create a permanent installation directory
@@ -343,7 +341,7 @@ xcopy /E /I /Y "%TEMP_DIR%\platform-tools\*" "%INSTALL_DIR%" >nul
 if %errorlevel% neq 0 (
     echo Failed to copy files.
     rmdir /s /q "%TEMP_DIR%" 2>nul
-    return 1
+    exit /b 1
 )
 
 :: Add to PATH temporarily for this session
@@ -366,4 +364,4 @@ rmdir /s /q "%TEMP_DIR%" 2>nul
 echo.
 echo Android Platform Tools has been installed to: %INSTALL_DIR%
 echo.
-return 0
+exit /b 0
